@@ -15,6 +15,13 @@ test:
 test-e2e:
 	@uv run pytest -vv -m e2e
 
+# Starts the Docker stack, waits for the API, runs the e2e tests and always tears the stack down.
+.PHONY: e2e
+e2e:
+	@docker compose up -d --build
+	@until curl -sf http://localhost:8000/ >/dev/null; do sleep 1; done
+	@uv run pytest -vv -m e2e; status=$$?; docker compose down; exit $$status
+
 .PHONY: lint
 lint:
 	@uv run ruff check
@@ -28,3 +35,15 @@ format:
 
 .PHONY: check
 check: lint test
+
+.PHONY: up
+up:
+	@docker compose up --build
+
+.PHONY: down
+down:
+	@docker compose down
+
+.PHONY: logs
+logs:
+	@docker compose logs -f

@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   bank_simulator:
     container_name: bank_simulator
@@ -12,4 +10,13 @@ services:
       - type: bind
         source: ./imposters
         target: /imposters
-      
+
+  payment_gateway:
+    container_name: payment_gateway
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PAYMENT_GATEWAY_BANK_BASE_URL: http://bank_simulator:8080
+    depends_on:
+      - bank_simulator
