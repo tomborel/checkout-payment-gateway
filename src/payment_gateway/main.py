@@ -6,7 +6,7 @@ Error contract (all handlers live here so the HTTP mapping is in one place):
     400  Rejected   {"status": "Rejected", "errors": [{"field", "message"}]}
     404  not found  {"message": ...}  (also a malformed payment id, so the format is not leaked)
     502  bank down  {"message": ...}
-    500  unexpected {"message": ...}  (no internals)
+    500  unexpected {"message": ...}  (no internals; also a bank 400, which is a gateway bug)
 
 Known trade-off: a request with a bad CVV *and* an expired card reports only the CVV error.
 Pydantic validation fails first, and the expiry check needs the clock, so it runs in the service.

@@ -9,7 +9,7 @@ import respx
 from tests.payloads import make_payload
 
 from payment_gateway.clients.bank import HttpxBankClient
-from payment_gateway.domain.errors import BankUnavailableError
+from payment_gateway.domain.errors import BankRejectedRequestError, BankUnavailableError
 from payment_gateway.schemas.bank import BankRequest, BankResponse
 from payment_gateway.schemas.payments import PostPaymentRequest
 
@@ -52,6 +52,15 @@ async def test_503_raises_bank_unavailable(
     respx_mock.post(f"{BANK_URL}/payments").respond(503, json={})
 
     with pytest.raises(BankUnavailableError):
+        await bank.authorize(bank_request())
+
+
+async def test_400_raises_bank_rejected_request_not_unavailable(
+    bank: HttpxBankClient, respx_mock: respx.MockRouter
+) -> None:
+    respx_mock.post(f"{BANK_URL}/payments").respond(400, json={})
+
+    with pytest.raises(BankRejectedRequestError):
         await bank.authorize(bank_request())
 
 

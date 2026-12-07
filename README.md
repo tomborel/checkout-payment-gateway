@@ -123,16 +123,6 @@ An expired card is rejected in the same shape, with the field `expiry_year`.
 ```json
 {"message": "Payment not found"}
 ```
-
-### Configuration
-
-Settings are read from environment variables:
-
-| Variable | Default |
-|---|---|
-| `PAYMENT_GATEWAY_BANK_BASE_URL` | `http://localhost:8080` |
-| `PAYMENT_GATEWAY_BANK_TIMEOUT_SECONDS` | `5.0` |
-
 ## Tests and checks
 
 ```bash
@@ -171,7 +161,8 @@ Each layer proves one thing, so a failure points at one place:
 | `Authorized` | `201` | The bank approved the payment. |
 | `Declined` | `201` | The bank declined it. |
 | `Rejected` | `400` | Invalid request or expired card. The bank is not called. |
-| Bank unavailable | `502` | The bank returned 503/400, timed out or sent an unreadable reply. |
+| Bank unavailable | `502` | The bank returned 503, timed out or sent an unreadable reply. |
+| Gateway error | `500` | The bank returned 400, meaning the gateway sent a bad request. That is our bug, not an outage. |
 | Unknown or malformed id on `GET` | `404` | A malformed id is also `404`, so the id format is not leaked. |
 
 - **Declined is not an error.** A declined payment is a valid result of a request that reached

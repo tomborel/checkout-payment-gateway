@@ -5,7 +5,7 @@ from typing import Protocol
 import httpx
 from pydantic import ValidationError
 
-from payment_gateway.domain.errors import BankUnavailableError
+from payment_gateway.domain.errors import BankRejectedRequestError, BankUnavailableError
 from payment_gateway.schemas.bank import BankRequest, BankResponse
 
 logger = logging.getLogger(__name__)
@@ -42,8 +42,8 @@ class HttpxBankClient:
         if response.status_code != HTTPStatus.OK:
             if response.status_code == HTTPStatus.BAD_REQUEST:
                 logger.error("Bank returned 400: the gateway sent a request the bank rejects")
-            else:
-                logger.warning("Bank returned status %s", response.status_code)
+                raise BankRejectedRequestError
+            logger.warning("Bank returned status %s", response.status_code)
             raise BankUnavailableError
 
         try:
